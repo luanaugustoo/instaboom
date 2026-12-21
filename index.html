@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>INSTABOOM iPhone</title>
+<meta name="claude:search" content="Aplicativo web para iPhone que gera em lote vídeos verticais em tela dividida: alguém falando mais um vídeo satisfatório, com faixa de chamada. A pessoa escolhe os vídeos, ajusta com o dedo, gera e salva em Fotos. Visual preto e dourado.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="INSTABOOM iPhone">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="icon" href="img/icone-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="inicio" class="tela abre">
+  <canvas id="faiscas" aria-hidden="true"></canvas>
+  <div class="selo"><i></i><img src="img/selo.png" alt="Selo ETHOS" width="640" height="640"></div>
+  <h1>INSTABOOM<small>iPhone</small></h1>
+  <div class="losango"></div>
+  <p>Seus vídeos de consórcio,<br>prontos para postar</p>
+  <div class="pe"><button class="ouro" id="comecar">Começar</button><button class="linha" id="instalar" hidden>Colocar na Tela de Início</button><div class="grega"></div></div>
+</main>
+
+<header id="topo" hidden>
+  <button id="voltar" aria-label="Voltar" hidden><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+  <div><small>INSTABOOM</small><img src="img/ethos.png" alt="ETHOS" width="600" height="111"></div>
+  <button id="abrirAjustes" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M2 6h20M2 12h20M2 18h20"/><path class="c" d="m9 3 3 3-3 3-3-3zM16 9l3 3-3 3-3-3zM8 15l3 3-3 3-3-3z"/></svg></button>
+  <div class="grega"></div>
+</header>
+
+<main id="videos" class="tela" hidden>
+  <section><div class="cab"><h2>Falas</h2><b id="nf"></b></div><p>Vídeos de quem fala para a câmera</p><div class="fila" id="lf"></div></section>
+  <div class="losango"></div>
+  <section><div class="cab"><h2>Satisfatórios</h2><b id="ns"></b></div><p>Areia, sabão, tinta, máquinas</p><div class="fila" id="ls"></div></section>
+  <button class="linha" id="verProntos" hidden></button>
+  <input type="file" id="arqF" accept="video/*,.mov,.mp4" multiple aria-label="Adicionar falas"><input type="file" id="arqS" accept="video/*,.mov,.mp4" multiple aria-label="Adicionar satisfatórios">
+  <div class="base"><div class="qtd"><span>Vídeos no lote</span><button id="menos" aria-label="Menos um">−</button><output id="qn">0</output><button id="mais" aria-label="Mais um">+</button></div>
+  <input type="range" id="q" min="1" max="1" value="1" aria-label="Vídeos no lote"><p id="qInfo"></p><button class="ouro" id="gerar" disabled>Gerar</button></div>
+</main>
+
+<main id="ajustes" class="tela" hidden>
+  <h2 class="meio">Ajustes</h2><p class="meio">Arraste a faixa e a legenda com o dedo.</p>
+  <div class="abas" id="abas" role="group" aria-label="Posição do satisfatório"><button>Embaixo</button><button>Em cima</button><button>Ao lado</button></div>
+  <div class="moldura" id="palco"><canvas id="previa" width="540" height="960"></canvas><div class="alca" id="aFaixa" tabindex="0" role="slider" aria-label="Altura da faixa" aria-orientation="vertical"></div><div class="alca" id="aLeg" tabindex="0" role="slider" aria-label="Altura da legenda" aria-orientation="vertical" hidden></div></div>
+  <div class="dupla"><button class="linha" id="outraFrase">Trocar frase</button><button class="linha" id="zerar">Posição original</button></div>
+  <label class="chave" id="usaLayoutL"><span>Usar esta posição nos vídeos</span><input type="checkbox" id="usaLayout"></label>
+  <div id="blocoAltura"><h3>Altura da fala · <span id="altN"></span></h3><input type="range" id="altura" min="38" max="55" aria-label="Altura da fala"></div>
+  <h3>Estilos da faixa</h3><div class="opcoes" id="estilos"></div>
+  <h3>Velocidade</h3><div class="abas" id="vels"></div>
+  <h3>Som do satisfatório · <span id="volN"></span></h3><input type="range" id="volume" min="0" max="15" aria-label="Som do satisfatório">
+  <h3>Qualidade</h3><div class="abas" id="ress"></div>
+  <label class="chave"><span>Marca d'água ETHOS</span><input type="checkbox" id="marca"></label>
+  <label class="chave"><span>Legenda da fala no vídeo<small>Cole o texto falado em cada vídeo.</small></span><input type="checkbox" id="legenda"></label>
+  <div id="textos"></div>
+  <label class="campo" for="frases">Frases da faixa, uma por linha</label><textarea id="frases" rows="7"></textarea>
+  <label class="campo" for="palavra">Palavra-chave dos comentários</label><input type="text" id="palavra" autocapitalize="characters">
+  <label class="chave"><span>Hashtags na legenda do post</span><input type="checkbox" id="hashtags"></label>
+  <div class="base"><button class="ouro" id="fechaAjustes">Pronto</button></div>
+</main>
+
+<main id="lote" class="tela" hidden>
+  <h2 class="meio" id="lTit"></h2><p class="meio" id="lSub"></p>
+  <div class="barra" id="lBarra"><i></i></div>
+  <div class="grade" id="lista"></div>
+  <div class="base" id="lBase"></div>
+</main>
+
+<dialog id="ver"><video id="vv" playsinline controls></video><div id="vAcoes"></div></dialog>
+<dialog id="ajuda"><h2>Na Tela de Início</h2><ol><li>Abra este link no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></li><li>Escolha <b>Adicionar à Tela de Início</b>.</li></ol><p>O INSTABOOM vira um ícone, como os outros apps.</p><button class="ouro" data-fecha>Entendi</button></dialog>
+<div id="aviso" role="status" hidden></div>
+<script src="lib/mediabunny.js"></script>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
