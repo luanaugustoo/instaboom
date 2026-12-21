@@ -54,11 +54,13 @@
   <h3>Som do satisfatório · <span id="volN"></span></h3><input type="range" id="volume" min="0" max="15" aria-label="Som do satisfatório">
   <h3>Qualidade</h3><div class="abas" id="ress"></div>
   <label class="chave"><span>Marca d'água ETHOS</span><input type="checkbox" id="marca"></label>
-  <label class="chave"><span>Legenda da fala no vídeo<small>Cole o texto falado em cada vídeo.</small></span><input type="checkbox" id="legenda"></label>
+  <label class="chave"><span>Legenda da fala no vídeo<small>O app ouve a fala e escreve. Dá para corrigir abaixo.</small></span><input type="checkbox" id="legenda"></label>
   <div id="textos"></div>
-  <label class="campo" for="frases">Frases da faixa, uma por linha</label><textarea id="frases" rows="7"></textarea>
+  <label class="chave"><span>Ouvir as falas<small>Descobre o assunto sozinho, dentro do iPhone. Baixa 95 MB só na primeira vez.</small></span><input type="checkbox" id="ouvir"></label>
+  <label class="chave"><span>Faixa pelo assunto do vídeo<small>Título e chamada combinam com a fala. Sem assunto escolhido, usa as suas frases.</small></span><input type="checkbox" id="faixaAuto"></label>
+  <label class="campo" for="frases">Suas frases da faixa, uma por linha</label><textarea id="frases" rows="7"></textarea>
   <label class="campo" for="palavra">Palavra-chave dos comentários</label><input type="text" id="palavra" autocapitalize="characters">
-  <label class="chave"><span>Hashtags na legenda do post</span><input type="checkbox" id="hashtags"></label>
+  <label class="chave"><span>Hashtags na legenda do post<small>Entram em metade das legendas, para variar.</small></span><input type="checkbox" id="hashtags"></label>
   <div class="base"><button class="ouro" id="fechaAjustes">Pronto</button></div>
 </main>
 
@@ -70,10 +72,13 @@
 </main>
 
 <dialog id="ver"><video id="vv" playsinline controls></video><div id="vAcoes"></div></dialog>
+<dialog id="ouvido"><h2>Ouvir as falas?</h2><p>O INSTABOOM ouve cada fala e escolhe a faixa e a legenda pelo assunto. Tudo dentro do iPhone.</p><p>Na primeira vez ele baixa <b>95 MB</b>. Prefira o Wi-Fi.</p><button class="ouro" id="ouvidoSim">Baixar e ligar</button><button class="linha" id="ouvidoNao">Agora não, eu escolho o assunto</button></dialog>
+<dialog id="tema"><h2>Assunto da fala</h2><p id="temaOuvi"></p><div class="temas" id="temas"></div><button class="linha" data-fecha>Fechar</button></dialog>
 <dialog id="ajuda"><h2>Na Tela de Início</h2><ol><li>Abra este link no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg></li><li>Escolha <b>Adicionar à Tela de Início</b>.</li></ol><p>O INSTABOOM vira um ícone, como os outros apps.</p><button class="ouro" data-fecha>Entendi</button></dialog>
 <div id="aviso" role="status" hidden></div>
 <script src="lib/mediabunny.js"></script>
 <script src="motor.js"></script>
+<script src="legendas.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

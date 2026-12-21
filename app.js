@@ -4,12 +4,12 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M4 2v20l18-10z"/></svg>';
 const ESTILOS = ['Dourado Ethos', 'Faixa vermelha', 'Faixa preta', 'Pílula cinza'];
 const FRASES = ['Comente CONSÓRCIO que eu te explico como funciona', 'Me mande CONSÓRCIO no direct que eu te mostro a simulação', 'Siga para mais estratégias financeiras', 'Salve para lembrar antes de financiar', 'Manda para quem está pagando aluguel'];
-const PADRAO = { altura: 43, pos: [{}, {}, {}], layouts: [0, 1, 2], estilos: [0, 1, 2, 3], vel: 1, volume: 5, res: 720, marca: true, legenda: false, frases: FRASES.join('\n'), palavra: 'CONSÓRCIO', hashtags: true };
+const PADRAO = { altura: 43, pos: [{}, {}, {}], layouts: [0, 1, 2], estilos: [0, 1, 2, 3], vel: 1, volume: 5, res: 720, marca: true, legenda: false, faixaAuto: true, ouvir: null, frases: FRASES.join('\n'), palavra: 'CONSÓRCIO', hashtags: true };
 const ler = (k, p) => { try { return JSON.parse(localStorage.getItem(k)) ?? p; } catch (e) { return p; } };
 const gravar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
 const aj = { ...PADRAO, ...ler('ib-ajustes', {}) };
 const salvarAj = () => gravar('ib-ajustes', aj);
-let falas = [], sats = [], usados = new Set(ler('ib-pares', [])), textos = ler('ib-textos', {}), numero = ler('ib-numero', 1);
+let falas = [], sats = [], usados = new Set(ler('ib-pares', [])), textos = ler('ib-textos', {}), numero = ler('ib-numero', 1), assuntos = ler('ib-assuntos', {}), voltas = ler('ib-voltas', {}), inteiros = new Set(ler('ib-inteiros', null) ?? Object.keys(textos).filter(k => textos[k]));
 let tarefas = [], rodando = false, pausado = false, cancelado = false, importando = 0, tela = 'inicio', logo = null, baixador = null;
 let layoutPrevia = 0, nFrase = 0, qtd = null;
 
@@ -37,7 +37,13 @@ function cartoes(lista, alvo, letra, entrada) {
     const c = el('div', 'cartao'); c.style.backgroundImage = `url(${v.capa})`;
     const x = el('button'); x.setAttribute('aria-label', 'Remover ' + v.nome);
     x.onclick = () => { if (rodando) return avisar('Espere o lote terminar para mudar os vídeos.'); lista.splice(i, 1); qtd = null; pintarVideos(); };
-    c.append(el('em', '', letra + String(i + 1).padStart(2, '0')), x, el('span', '', v.preparado ? Math.round(v.dur) + ' s · Pronto' : 'Analisando')); alvo.append(c);
+    c.append(el('em', '', letra + String(i + 1).padStart(2, '0')), x);
+    const seg = v.preparado ? Math.round(v.dur) + ' s · Pronto' : 'Analisando';
+    if (letra === 'C') {
+      const a = el('button', 'assunto', v.ouvindo ? 'Ouvindo...' : falta(v) && aj.ouvir ? 'Vai ouvir' : curto(assuntoDe(v))); a.append(el('small', '', seg));
+      a.setAttribute('aria-label', 'Assunto de ' + letra + (i + 1) + ': ' + nomeAssunto(assuntoDe(v)) + '. Tocar para mudar'); a.onclick = () => escolherAssunto(v); c.append(a);
+    } else c.append(el('span', '', seg));
+    alvo.append(c);
   });
   const m = el('button', 'cartao mais'); m.append(el('i'), document.createTextNode(importando && entrada.dataset.lendo ? 'Abrindo...' : 'Adicionar')); m.onclick = () => rodando ? avisar('Espere o lote terminar para mudar os vídeos.') : entrada.click(); alvo.append(m);
 }
@@ -79,6 +85,59 @@ async function receber(e, lista, outra) {
   preparar(); importando--; delete entrada.dataset.lendo; if (tela === 'videos') pintarVideos();
   if (falhas.length) avisar('Não abriu ' + falhas.slice(0, 2).join('; ') + (falhas.length > 2 ? ` e mais ${falhas.length - 2}` : ''), 8000); else if (repetidos) avisar('Vídeos repetidos ficaram de fora.');
 }
+/* ---------- ouvir a fala (no próprio aparelho) para saber o assunto ---------- */
+const falta = f => aj.legenda ? !inteiros.has(f.id) : !assuntos[f.id] && !(f.id in textos);
+let ouvinte = null, pedidos = {}, nPedido = 0, baixado = {}, filaOuvir = Promise.resolve();
+const MB_OUVIR = 95;
+function fecharOuvinte(erro) { ouvinte?.terminate(); ouvinte = null; for (const k in pedidos) pedidos[k].nao(new Error(erro || 'parado')); pedidos = {}; gravar('ib-ouvindo', 0); }
+function transcrever(som) {
+  if (!ouvinte) {
+    ouvinte = new Worker('ouvinte.js', { type: 'module' }); baixado = {}; ouvinte.onerror = () => fecharOuvinte('não abriu');
+    ouvinte.onmessage = ({ data: d }) => {
+      if (d.arquivo) { baixado[d.arquivo] = d.baixou; const mb = Object.values(baixado).reduce((a, b) => a + b, 0) / 1e6; if (!ler('ib-ouvir-baixou', 0) && tela === 'videos') $('qInfo').textContent = `Baixando o ouvido do app: ${Math.round(mb)} de ${MB_OUVIR - 14} MB. Só na primeira vez.`; return; }
+      const p = pedidos[d.id]; delete pedidos[d.id]; if (!p) return; if (d.erro) p.nao(new Error(d.erro)); else { gravar('ib-ouvir-baixou', 1); p.ok(d.texto); }
+    };
+  }
+  gravar('ib-ouvindo', 1);
+  return new Promise((ok, nao) => { const id = ++nPedido; pedidos[id] = { ok, nao }; ouvinte.postMessage({ id, som }, [som.buffer]); });
+}
+/* uma fala por vez; o texto fica guardado, então cada vídeo só é ouvido uma vez */
+function ouvir(f) {
+  return filaOuvir = filaOuvir.then(async () => {
+    if (!aj.ouvir || !falta(f)) return;
+    f.ouvindo = true; if (tela === 'videos') pintarVideos();
+    try {
+      const todo = aj.legenda || f.dur <= 20, som = await Motor.som16k(f, todo ? f.dur : 20), t0 = performance.now();
+      const t = som ? await transcrever(som) : '';
+      f.escuta = (performance.now() - t0) / 1e3; f.texto = textos[f.id] = t; gravar('ib-textos', textos);
+      if (todo) { inteiros.add(f.id); gravar('ib-inteiros', [...inteiros].slice(-500)); }
+    } catch (e) { console.warn('ouvir', e); f.surdo = true; f.falhaOuvir = e.message; }
+    f.ouvindo = false; gravar('ib-ouvindo', 0); if (tela === 'videos') pintarVideos();
+  });
+}
+let ouvindoTodas = false;
+async function ouvirFalas() {
+  if (ouvindoTodas || !aj.ouvir) return; ouvindoTodas = true;
+  for (let f; !rodando && aj.ouvir && (f = falas.find(x => x.preparado && !x.surdo && falta(x)));) await ouvir(f);
+  ouvindoTodas = false; if (!rodando) fecharOuvinte();
+  if (tela === 'videos') pintarVideos(); if (tela === 'ajustes') pintarAjustes();
+}
+function perguntarOuvir() { if (aj.ouvir === null && falas.length && !$('ouvido').open) $('ouvido').showModal(); }
+function ligarOuvir(sim) { aj.ouvir = sim; salvarAj(); $('ouvido').close(); if (sim) { navigator.storage?.persist?.().catch(() => { }); for (const f of falas) f.surdo = false; ouvirFalas(); } if (tela === 'videos') pintarVideos(); if (tela === 'ajustes') pintarAjustes(); }
+$('ouvidoSim').onclick = () => ligarOuvir(true); $('ouvidoNao').onclick = () => ligarOuvir(false);
+/* se o Safari fechou a página duas vezes seguidas no meio da escuta, o aparelho não aguenta: desliga */
+if (ler('ib-ouvindo', 0)) { const n = ler('ib-ouvir-caiu', 0) + 1; gravar('ib-ouvir-caiu', n); gravar('ib-ouvindo', 0); if (n >= 2 && aj.ouvir) { aj.ouvir = false; salvarAj(); setTimeout(() => avisar('Este iPhone não aguentou ouvir as falas. Toque no assunto embaixo de cada fala para escolher.', 9000), 800); } }
+addEventListener('pagehide', () => gravar('ib-ouvindo', 0));
+function escolherAssunto(f) {
+  if (rodando) return avisar('Espere o lote terminar para mudar o assunto.');
+  const g = $('temas'); g.textContent = '';
+  const op = [['', 'Automático'], ...Legendas.ASSUNTOS.map(a => [a.id, a.nome])];
+  for (const [id, nome] of op) {
+    const b = el('button', '', nome); b.setAttribute('aria-pressed', (assuntos[f.id] || '') === id);
+    b.onclick = () => { if (id) assuntos[f.id] = id; else delete assuntos[f.id]; gravar('ib-assuntos', assuntos); $('tema').close(); pintarVideos(); ouvirFalas(); }; g.append(b);
+  }
+  $('temaOuvi').textContent = f.texto ? 'O app ouviu: “' + f.texto.slice(0, 160) + (f.texto.length > 160 ? '...' : '') + '”' : 'A faixa e a legenda combinam com o assunto.'; $('tema').showModal();
+}
 /* adianta o trabalho: enquadramento e som ficam prontos enquanto a pessoa escolhe os vídeos */
 let preparando = false;
 async function preparar() {
@@ -88,7 +147,7 @@ async function preparar() {
     v.preparado = true; if (tela === 'videos') pintarVideos();
   }
   if (falas.length && sats.length && !rodando) await Motor.escolherMotor(falas[0], sats[0], aj.res).catch(e => console.warn(e));
-  preparando = false; if ([...falas, ...sats].some(x => !x.preparado)) preparar();
+  preparando = false; if ([...falas, ...sats].some(x => !x.preparado)) preparar(); else { perguntarOuvir(); ouvirFalas(); }
 }
 $('arqF').onchange = e => receber(e, falas, sats); $('arqS').onchange = e => receber(e, sats, falas);
 
@@ -101,7 +160,8 @@ function pintarPrevia() {
   cancelAnimationFrame(quadroPedido); quadroPedido = requestAnimationFrame(() => {
     const c = $('previa'), g = c.getContext('2d'), a = Motor.areas(layoutPrevia, aj), f = falas[0], s = sats[0];
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
-    const cena = { layout: layoutPrevia, estilo: aj.estilos[0] ?? 0, frase: fraseN(nFrase), frase2: fraseN(nFrase + 1) };
+    const auto = aj.faixaAuto && falas[0] && Legendas.faixa(assuntoDe(falas[0]), aj.palavra, nFrase);
+    const cena = { layout: layoutPrevia, estilo: aj.estilos[0] ?? 0, frase: !auto ? fraseN(nFrase) : layoutPrevia === 2 ? auto.titulo : auto.titulo + '|' + auto.chamada, frase2: auto ? auto.chamada : fraseN(nFrase + 1) };
     g.setTransform(.5, 0, 0, .5, 0, 0);
     for (const [v, r, t, cor] of [[f, a.fala, 'Sua fala', '#231e15'], [s, a.sat, 'Satisfatório', '#3a2c12']]) if (!v) { g.fillStyle = cor; g.fillRect(...r); g.fillStyle = '#CFC6B2'; g.font = '600 44px Montserrat,sans-serif'; g.textAlign = 'center'; g.fillText(t, r[0] + r[2] / 2, r[1] + r[3] * .62); }
     const cam = Motor.camadaFixa(c.width, cena, aj, logo);
@@ -130,7 +190,7 @@ function pintarAjustes() {
   $('usaLayout').checked = aj.layouts.includes(layoutPrevia); $('blocoAltura').hidden = layoutPrevia === 2;
   $('altura').value = aj.altura; $('altN').textContent = aj.altura + '%'; trilho($('altura'));
   $('volume').value = aj.volume; $('volN').textContent = aj.volume ? aj.volume + '%' : 'desligado'; trilho($('volume'));
-  for (const k of ['marca', 'legenda', 'hashtags']) $(k).checked = aj[k];
+  for (const k of ['marca', 'legenda', 'hashtags', 'faixaAuto', 'ouvir']) $(k).checked = !!aj[k];
   $('frases').value = aj.frases; $('palavra').value = aj.palavra;
   grupo('vels', [[1, '1×'], [1.1, '1,1×'], [1.2, '1,2×'], [1.3, '1,3×'], [1.5, '1,5×']], () => aj.vel, v => aj.vel = v);
   grupo('ress', [[720, 'HD, mais rápido'], [1080, 'Full HD']], () => aj.res, v => aj.res = v);
@@ -141,15 +201,16 @@ function pintarAjustes() {
   });
   $('textos').textContent = '';
   if (aj.legenda) falas.forEach((f, i) => {
-    const l = el('label', 'campo', 'Texto falado em C' + String(i + 1).padStart(2, '0')), t = el('textarea'); t.rows = 3; t.id = 'tx' + i; l.htmlFor = t.id; t.value = f.texto;
-    t.oninput = () => { f.texto = textos[f.id] = t.value; gravar('ib-textos', textos); }; $('textos').append(l, t);
+    const l = el('label', 'campo', 'Fala ouvida em C' + String(i + 1).padStart(2, '0')), t = el('textarea'); t.rows = 3; t.id = 'tx' + i; l.htmlFor = t.id; t.value = f.texto;
+    t.oninput = () => { f.texto = textos[f.id] = t.value; inteiros.add(f.id); gravar('ib-inteiros', [...inteiros].slice(-500)); gravar('ib-textos', textos); }; $('textos').append(l, t);
   });
   pintarPrevia();
   if (falas[0] && falas[0].rostoPrevia === undefined) Motor.rostoDaPrevia(falas[0]).then(() => tela === 'ajustes' && pintarPrevia());
 }
 $('usaLayout').onchange = () => { const n = alternar(aj.layouts, layoutPrevia); if (n === aj.layouts) avisar('Deixe pelo menos uma posição ligada.'); aj.layouts = n; salvarAj(); pintarAjustes(); };
 for (const k of ['altura', 'volume']) $(k).oninput = e => { aj[k] = +e.target.value; $(k === 'altura' ? 'altN' : 'volN').textContent = aj[k] || k === 'altura' ? aj[k] + '%' : 'desligado'; trilho(e.target); salvarAj(); if (k === 'altura') pintarPrevia(); };
-for (const k of ['marca', 'legenda', 'hashtags']) $(k).onchange = e => { aj[k] = e.target.checked; salvarAj(); if (k !== 'hashtags') pintarAjustes(); };
+$('ouvir').onchange = e => { gravar('ib-ouvir-caiu', 0); ligarOuvir(e.target.checked); };
+for (const k of ['marca', 'legenda', 'hashtags', 'faixaAuto']) $(k).onchange = e => { aj[k] = e.target.checked; salvarAj(); if (k !== 'hashtags') pintarAjustes(); if (k === 'legenda' && aj.legenda) { if (!aj.ouvir) { aj.ouvir = null; perguntarOuvir(); } else ouvirFalas(); } };
 $('frases').oninput = e => { aj.frases = e.target.value; salvarAj(); pintarPrevia(); };
 $('palavra').oninput = e => { aj.palavra = e.target.value; salvarAj(); pintarPrevia(); };
 $('outraFrase').onclick = () => { nFrase++; pintarPrevia(); };
@@ -161,23 +222,28 @@ async function tx(modo, f) {
   const b = await banco; if (!b) return null;
   return new Promise(ok => { try { const t = b.transaction('prontos', modo), r = f(t.objectStore('prontos')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ok(null); } catch (e) { ok(null); } });
 }
-const ficha = t => ({ cod: t.cod, capa: t.capa, blob: t.blob, legenda: t.legenda, frase: t.frase, salvo: !!t.salvo, em: t.em, info: t.info });
+const ficha = t => ({ cod: t.cod, capa: t.capa, blob: t.blob, legenda: t.legenda, frase: t.frase, assunto: t.assunto, chamada: t.chamada, salvo: !!t.salvo, em: t.em, info: t.info });
 
 /* ---------- lote ---------- */
-function legendaPost(frase, fala) {
-  const p = (aj.palavra.trim() || 'CONSÓRCIO').toUpperCase(), b = [];
-  const ditas = (fala || '').split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s.length > 3).slice(0, 3); if (ditas.length) b.push(ditas.join('\n'));
-  b.push(frase); if (!frase.includes(p)) b.push(`Comente ${p} que eu te explico como funciona.`);
-  b.push('Manda para quem precisa ver isso.'); if (aj.hashtags) b.push('#consorcio #imoveis #educacaofinanceira #planejamentofinanceiro #patrimonio');
-  return b.join('\n\n');
+const assuntoDe = f => assuntos[f.id] || Legendas.assunto(f.texto + ' ' + f.arq.name.replace(/\.\w+$/, ''));
+const curto = id => Legendas.ASSUNTOS.find(a => a.id === id)?.curto || 'Geral';
+const nomeAssunto = id => Legendas.ASSUNTOS.find(a => a.id === id)?.nome || '';
+/* cada legenda do mesmo assunto sai com outro roteiro; a conta continua de um lote para o outro */
+function proxima(id) { const n = voltas[id] ?? Math.floor(Math.random() * 60); voltas[id] = (n + 1) % 60; gravar('ib-voltas', voltas); return n; }
+const legendaPost = (id, frase, n) => Legendas.montar(id, frase, aj.palavra, n, aj.hashtags);
+/* faixa e legenda saem do mesmo assunto; decididas quando chega a vez do vídeo, já com a fala ouvida */
+function vestir(t) {
+  const c = t.cena, id = assuntoDe(c.fala), n = proxima(id), auto = aj.faixaAuto && Legendas.faixa(id, aj.palavra, n);
+  c.frase = !auto ? fraseN(t.i) : c.layout === 2 ? auto.titulo : auto.titulo + ' | ' + auto.chamada; c.frase2 = auto ? auto.chamada : fraseN(t.i + 1);
+  Object.assign(t, { assunto: id, frase: c.frase, chamada: auto ? auto.chamada : c.frase, legenda: legendaPost(id, auto ? auto.chamada : c.frase, n) });
 }
 $('gerar').onclick = () => {
   if (rodando) return ir('lote');
   if (!window.VideoEncoder || !window.VideoDecoder) return avisar('Este iPhone precisa do iOS 16.4 ou mais novo. Atualize em Ajustes, Geral, Atualização de Software.', 9000);
   const d = duplas(), base = Math.floor(Math.random() * 60), novas = d.lista.slice(0, qtd).map(([f, s], i) => {
     const ordem = [s]; let seg = s.dur; for (const o of sats) { if (seg >= f.dur) break; if (o !== s) { ordem.push(o); seg += o.dur; } }
-    const frase = fraseN(base + i), n = numero++;
-    return { cod: 'IB-' + String(n).padStart(4, '0'), par: parDe(f, s), cena: { fala: f, ordem, layout: aj.layouts[i % aj.layouts.length], estilo: aj.estilos[(i + Math.floor(i / aj.layouts.length)) % aj.estilos.length], frase, frase2: fraseN(base + i + 1) }, frase, legenda: legendaPost(frase, f.texto), estado: 'fila', prog: 0 };
+    const n = numero++;
+    return { cod: 'IB-' + String(n).padStart(4, '0'), par: parDe(f, s), i: base + i, cena: { fala: f, ordem, layout: aj.layouts[i % aj.layouts.length], estilo: aj.estilos[(i + Math.floor(i / aj.layouts.length)) % aj.estilos.length] }, frase: '', estado: 'fila', prog: 0 };
   });
   gravar('ib-numero', numero);
   tarefas = [...novas, ...tarefas.filter(t => t.blob)]; ir('lote'); trabalhar();
@@ -195,6 +261,11 @@ async function trabalhar() {
       await visivel(); if (cancelado) break; saiu = false;
       t.estado = 'agora'; t.erro = ''; t.prog = 0; pintarLote();
       try {
+        if (!t.frase) {
+          const f = t.cena.fala;
+          if (aj.ouvir && falta(f) && !f.surdo) { t.etapa = 'Ouvindo a fala'; andamento(t); await ouvir(f); if (!Object.keys(pedidos).length) fecharOuvinte(); }
+          vestir(t); t.etapa = '';
+        }
         const r = await Motor.gerarVideo(t.cena, cfg, logo, { progresso: (p, etapa) => { t.prog = p; t.etapa = etapa || ''; andamento(t); }, parar: () => cancelado });
         if (!r) break;
         Object.assign(t, r, { estado: 'pronto', em: Date.now(), info: velocidade(t, r.medida) }); usados.add(t.par); gravar('ib-pares', [...usados].slice(-3000));
@@ -212,7 +283,7 @@ async function trabalhar() {
   if (cancelado) tarefas = tarefas.filter(t => t.blob || t.estado === 'erro');
   for (const v of [...falas, ...sats]) v.som = null;
   try { await trava?.release(); } catch (e) { }
-  rodando = false; qtd = null; pintarLote(); if (tela === 'videos') pintarVideos();
+  rodando = false; qtd = null; ouvirFalas(); pintarLote(); if (tela === 'videos') pintarVideos();
   if (!cancelado) avisar(tarefas.some(t => t.estado === 'erro') ? 'O lote terminou, mas houve falha. Veja o erro no cartão.' : 'Tudo pronto. Agora salve em Fotos.');
 }
 function andamento(t) {
@@ -236,7 +307,7 @@ function pintarLote() {
     if (t.blob) { v.innerHTML = PLAY; v.setAttribute('aria-label', 'Assistir ' + t.cod); v.onclick = () => assistir(t); }
     else { const b = el('b', '', { fila: 'Na fila', agora: 'Gerando', erro: 'Falhou' }[t.estado]); v.append(b); v.disabled = true; if (t.estado === 'agora') t.rotulo = b; }
     d.append(v);
-    if (t.blob) acoes(t, d); else if (t.estado === 'erro') { d.append(el('p', '', t.erro)); const c = el('button', 'linha', 'Copiar erro'); c.onclick = () => copiar(diagnostico(t)); d.append(c); } else d.append(el('p', '', t.frase));
+    if (t.blob) acoes(t, d); else if (t.estado === 'erro') { d.append(el('p', '', t.erro)); const c = el('button', 'linha', 'Copiar erro'); c.onclick = () => copiar(diagnostico(t)); d.append(c); } else d.append(el('p', '', t.frase || nomeAssunto(assuntoDe(t.cena.fala))));
     $('lista').append(d);
   }
   andamento(tarefas.find(t => t.estado === 'agora'));
@@ -255,8 +326,8 @@ function pintarLote() {
 function rotuloSalvar(l) { const n = parte(l).length; return !l.length ? 'Todos salvos' : l.length === 1 ? 'Salvar 1 vídeo em Fotos' : n < l.length ? `Salvar ${n} de ${l.length} em Fotos` : `Salvar todos os ${n} em Fotos`; }
 function duasVezes(b, txt, f) { if (b.dataset.certo) return f(); const t = b.textContent; b.dataset.certo = 1; b.textContent = txt; setTimeout(() => { if (b.isConnected && b.textContent === txt) { b.textContent = t; delete b.dataset.certo; } }, 3500); }
 const seg1 = n => (n || 0).toFixed(1).replace('.', ',');
-const velocidade = (t, m) => m && ({ s: m.total + m.preparo, texto: `INSTABOOM iPhone 1.3 | vídeo de ${Math.round(t.cena.fala.dur / aj.vel)}s em ${seg1(m.total + m.preparo)}s (${Math.round(m.fps)} quadros/s) | preparo ${seg1(m.preparo)} ler ${seg1(m.ler)} montar ${seg1(m.montar)} gravar ${seg1(m.gravar)}${m.metodo ? ` | motor ${m.metodo} (2d ${Math.round(m.testes['2d'])}, gl ${Math.round(m.testes.gl)})` : ''}${m.reserva ? ' | reserva: ' + m.reserva : ''}${m.hdr ? ' | HDR' : ''}${m.via2d ? ' | 2D' : ''} | fala ${t.cena.fala.w}x${t.cena.fala.h} | satisfatório ${t.cena.ordem.map(s => s.w + 'x' + s.h).join(' ')} | ${aj.res}p | ${navigator.userAgent}` });
-const diagnostico = t => `INSTABOOM iPhone 1.3 | ${t.cod} | ${t.erro} | posição ${t.cena.layout}, ${aj.res}p | fala ${t.cena.fala.w}x${t.cena.fala.h} ${Math.round(t.cena.fala.dur)}s ${t.cena.fala.arq.type} | ${navigator.userAgent}`;
+const velocidade = (t, m) => m && ({ s: m.total + m.preparo, texto: `INSTABOOM iPhone 1.4 | vídeo de ${Math.round(t.cena.fala.dur / aj.vel)}s em ${seg1(m.total + m.preparo)}s (${Math.round(m.fps)} quadros/s) | preparo ${seg1(m.preparo)} ler ${seg1(m.ler)} montar ${seg1(m.montar)} gravar ${seg1(m.gravar)}${m.metodo ? ` | motor ${m.metodo} (2d ${Math.round(m.testes['2d'])}, gl ${Math.round(m.testes.gl)})` : ''}${m.reserva ? ' | reserva: ' + m.reserva : ''}${m.hdr ? ' | HDR' : ''}${m.via2d ? ' | 2D' : ''} | fala ${t.cena.fala.w}x${t.cena.fala.h} | satisfatório ${t.cena.ordem.map(s => s.w + 'x' + s.h).join(' ')} | ${aj.res}p | ouvir ${t.cena.fala.escuta ? seg1(t.cena.fala.escuta) + 's' : t.cena.fala.falhaOuvir || 'não'} | ${navigator.userAgent}` });
+const diagnostico = t => `INSTABOOM iPhone 1.4 | ${t.cod} | ${t.erro} | posição ${t.cena.layout}, ${aj.res}p | fala ${t.cena.fala.w}x${t.cena.fala.h} ${Math.round(t.cena.fala.dur)}s ${t.cena.fala.arq.type} | ${navigator.userAgent}`;
 /* a folha de compartilhar aceita vários arquivos; acima de ~250 MB é mais seguro dividir */
 function parte(l) { const r = []; let p = 0; for (const t of l) { if (r.length && p + t.blob.size > 250e6) break; r.push(t); p += t.blob.size; } return r; }
 
@@ -281,6 +352,8 @@ async function entregar(l) {
 }
 function assistir(t) {
   const v = $('vv'); if (v.src) URL.revokeObjectURL(v.src); v.src = URL.createObjectURL(t.blob); $('vAcoes').textContent = ''; acoes(t, $('vAcoes'));
+  const p = el('p', 'texto', t.legenda), o = el('button', 'linha', 'Outra legenda'); o.classList.add('meia'); $('vAcoes').lastChild.classList.add('meia'); $('vAcoes').prepend(p); $('vAcoes').append(o);
+  o.onclick = async () => { const id = t.assunto || 'geral'; t.legenda = legendaPost(id, t.chamada || t.frase || '', proxima(id)); p.textContent = t.legenda; p.scrollTop = 0; await tx('readwrite', s => s.put(ficha(t))); };
   if (t.info) { const i = el('button', 'linha', `Gerado em ${seg1(t.info.s)} s · copiar medição`); i.onclick = () => copiar(t.info.texto); $('vAcoes').append(i); }
   const f = el('button', 'linha', 'Fechar'); f.onclick = () => $('ver').close(); $('vAcoes').append(f); $('ver').showModal(); v.play().catch(() => { });
 }

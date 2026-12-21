@@ -67,7 +67,8 @@ function desenharSat(g, q, area, mov) {
 /* ---------- faixa, legenda e marca ---------- */
 const SERIFA = '700 #px Cardo,Georgia,serif', FORTE = '800 #px Montserrat,system-ui,sans-serif',
   CONDENSADA = '700 #px "Avenir Next Condensed","HelveticaNeue-CondensedBold","Roboto Condensed","Arial Narrow",sans-serif', PRETA = '900 #px Montserrat,system-ui,sans-serif';
-function quebrar(g, t, max) {
+function quebrar(g, texto, max) { return texto.split('|').flatMap(t => quebrarParte(g, t, max)); }
+function quebrarParte(g, t, max) {
   const o = []; let l = '';
   for (const p of t.trim().split(/\s+/)) { const n = l ? l + ' ' + p : p; if (l && g.measureText(n).width > max) { o.push(l); l = p; } else l = n; }
   if (l) o.push(l); return o;
@@ -314,7 +315,16 @@ async function misturar(fala, ordem, segs, aj) {
   const b = new AudioBuffer({ length: n, sampleRate: TAXA, numberOfChannels: 1 }); b.copyToChannel(out, 0); return b;
 }
 
-/* ---------- legenda da fala: texto colado, encaixado nos trechos com voz ---------- */
+/* som da fala em 16 kHz para a transcrição; não deixa o áudio inteiro na memória */
+async function som16k(f, seg) {
+  const tinha = f.som, s = await somDe(f, seg); if (!tinha) f.som = null;
+  if (!s.pcm) return null;
+  const r = new Float32Array(Math.floor(Math.min(s.pcm.length, seg * TAXA) / 3));
+  for (let i = 0; i < r.length; i++) r[i] = (s.pcm[i * 3] + s.pcm[i * 3 + 1] + s.pcm[i * 3 + 2]) / 3;
+  return r;
+}
+
+/* ---------- legenda da fala: texto transcrito, encaixado nos trechos com voz ---------- */
 function partesComVoz(pcm) {
   if (!pcm) return null;
   const j = TAXA / 20, e = [];
@@ -456,4 +466,4 @@ async function naTela(cena, aj, logo, { larg, cod, som, n, trechos, progresso, p
     tf?.input.dispose(); cv.width = camada.width = 1;
   }
 }
-self.Motor = { faixa, legenda: legendaFalada, areas, compor, camadaFixa, importar, escolherMotor, analisarFala, analisarSat, rostoDaPrevia, gerarVideo, W, H };
+self.Motor = { som16k, faixa, legenda: legendaFalada, areas, compor, camadaFixa, importar, escolherMotor, analisarFala, analisarSat, rostoDaPrevia, gerarVideo, W, H };
