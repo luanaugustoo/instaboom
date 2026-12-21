@@ -245,17 +245,18 @@ function pintarLote() {
     const g = el('div', 'dupla'), p = el('button', 'linha', pausado ? 'Continuar' : 'Pausar'), c = el('button', 'linha', 'Cancelar'); g.style.margin = 0;
     p.onclick = () => { pausado = !pausado; pintarLote(); }; c.onclick = () => duasVezes(c, 'Tocar de novo para cancelar', () => { cancelado = true; c.textContent = 'Cancelando...'; }); g.append(p, c); b.append(g);
   } else if (prontos.length) {
-    const falta = prontos.filter(t => !t.salvo), g = el('div', 'dupla'), s = el('button', 'ouro', falta.length ? `Salvar ${falta.length === 1 ? '1 vídeo' : 'todos os ' + falta.length} em Fotos` : 'Todos salvos'), a = el('button', 'linha', 'Apagar daqui'), n = el('button', 'linha', 'Novo lote');
+    const falta = prontos.filter(t => !t.salvo), g = el('div', 'dupla'), s = el('button', 'ouro', rotuloSalvar(falta)), a = el('button', 'linha', 'Apagar daqui'), n = el('button', 'linha', 'Novo lote');
     s.disabled = !falta.length; s.onclick = () => entregar(parte(falta)); n.onclick = () => ir('videos');
     a.onclick = () => duasVezes(a, 'Tocar de novo para apagar', async () => { tarefas = []; await tx('readwrite', x => x.clear()); ir('videos'); });
     g.append(n, a); if (!baixador) b.append(s); b.append(g);
     if (baixador) g.style.margin = 0;
   } else { const n = el('button', 'ouro', 'Escolher vídeos'); n.onclick = () => ir('videos'); b.append(n); }
 }
+function rotuloSalvar(l) { const n = parte(l).length; return !l.length ? 'Todos salvos' : l.length === 1 ? 'Salvar 1 vídeo em Fotos' : n < l.length ? `Salvar ${n} de ${l.length} em Fotos` : `Salvar todos os ${n} em Fotos`; }
 function duasVezes(b, txt, f) { if (b.dataset.certo) return f(); const t = b.textContent; b.dataset.certo = 1; b.textContent = txt; setTimeout(() => { if (b.isConnected && b.textContent === txt) { b.textContent = t; delete b.dataset.certo; } }, 3500); }
 const seg1 = n => (n || 0).toFixed(1).replace('.', ',');
-const velocidade = (t, m) => m && ({ s: m.total + m.preparo, texto: `INSTABOOM iPhone 1.2 | vídeo de ${Math.round(t.cena.fala.dur / aj.vel)}s em ${seg1(m.total + m.preparo)}s (${Math.round(m.fps)} quadros/s) | preparo ${seg1(m.preparo)} ler ${seg1(m.ler)} montar ${seg1(m.montar)} gravar ${seg1(m.gravar)}${m.metodo ? ` | motor ${m.metodo} (2d ${Math.round(m.testes['2d'])}, gl ${Math.round(m.testes.gl)})` : ''}${m.reserva ? ' | reserva: ' + m.reserva : ''}${m.hdr ? ' | HDR' : ''}${m.via2d ? ' | 2D' : ''} | fala ${t.cena.fala.w}x${t.cena.fala.h} | satisfatório ${t.cena.ordem.map(s => s.w + 'x' + s.h).join(' ')} | ${aj.res}p | ${navigator.userAgent}` });
-const diagnostico = t => `INSTABOOM iPhone 1.2 | ${t.cod} | ${t.erro} | posição ${t.cena.layout}, ${aj.res}p | fala ${t.cena.fala.w}x${t.cena.fala.h} ${Math.round(t.cena.fala.dur)}s ${t.cena.fala.arq.type} | ${navigator.userAgent}`;
+const velocidade = (t, m) => m && ({ s: m.total + m.preparo, texto: `INSTABOOM iPhone 1.3 | vídeo de ${Math.round(t.cena.fala.dur / aj.vel)}s em ${seg1(m.total + m.preparo)}s (${Math.round(m.fps)} quadros/s) | preparo ${seg1(m.preparo)} ler ${seg1(m.ler)} montar ${seg1(m.montar)} gravar ${seg1(m.gravar)}${m.metodo ? ` | motor ${m.metodo} (2d ${Math.round(m.testes['2d'])}, gl ${Math.round(m.testes.gl)})` : ''}${m.reserva ? ' | reserva: ' + m.reserva : ''}${m.hdr ? ' | HDR' : ''}${m.via2d ? ' | 2D' : ''} | fala ${t.cena.fala.w}x${t.cena.fala.h} | satisfatório ${t.cena.ordem.map(s => s.w + 'x' + s.h).join(' ')} | ${aj.res}p | ${navigator.userAgent}` });
+const diagnostico = t => `INSTABOOM iPhone 1.3 | ${t.cod} | ${t.erro} | posição ${t.cena.layout}, ${aj.res}p | fala ${t.cena.fala.w}x${t.cena.fala.h} ${Math.round(t.cena.fala.dur)}s ${t.cena.fala.arq.type} | ${navigator.userAgent}`;
 /* a folha de compartilhar aceita vários arquivos; acima de ~250 MB é mais seguro dividir */
 function parte(l) { const r = []; let p = 0; for (const t of l) { if (r.length && p + t.blob.size > 250e6) break; r.push(t); p += t.blob.size; } return r; }
 
