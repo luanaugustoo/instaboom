@@ -1,5 +1,5 @@
 /* Guarda o app no aparelho para abrir sem internet. Mude VERSAO a cada atualização. */
-const VERSAO = 'instaboom-1.4';
+const VERSAO = 'instaboom-1.5';
 /* a transcrição é pesada (95 MB): fica num guardado próprio, que sobrevive às atualizações. Mude o nome só se trocar o modelo. */
 const OUVIR = 'ouvir-1';
 const ARQS = ['./', 'estilo.css', 'app.js', 'legendas.js', 'motor.js', 'trabalhador.js', 'ouvinte.js', 'app.webmanifest', 'lib/mediabunny.js', 'lib/face-api.js', 'lib/aac.js', 'modelo/manifesto.json', 'modelo/pesos.txt', 'fontes/cardo.woff2', 'fontes/cardo_bold.woff2', 'fontes/montserrat.woff2', 'img/selo.png', 'img/ethos.png', 'img/grega.svg', 'img/icone-180.png', 'img/icone-192.png'];

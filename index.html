@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>INSTABOOM iPhone</title>
-<meta name="claude:search" content="Aplicativo web para iPhone que gera em lote vídeos verticais em tela dividida: alguém falando mais um vídeo satisfatório, com faixa de chamada. A pessoa escolhe os vídeos, ajusta com o dedo, gera e salva em Fotos. Visual preto e dourado.">
+<meta name="claude:search" content="Aplicativo web para iPhone que gera em lote vídeos verticais em tela dividida: alguém falando mais um vídeo satisfatório, com faixa de chamada. A pessoa escolhe os vídeos, ajusta com o dedo, gera e salva em Fotos. Visual preto e dourado. Tem vídeo tutorial em português, com capítulos.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -22,7 +22,7 @@
   <h1>INSTABOOM<small>iPhone</small></h1>
   <div class="losango"></div>
   <p>Seus vídeos de consórcio,<br>prontos para postar</p>
-  <div class="pe"><button class="ouro" id="comecar">Começar</button><button class="linha" id="instalar" hidden>Colocar na Tela de Início</button><div class="grega"></div></div>
+  <div class="pe"><button class="ouro" id="comecar">Começar</button><!--tut--><button type="button" class="tut-link" data-tut="instaboom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg><span>Ver tutorial</span><small>5 min</small></button><!--/tut--><button class="linha" id="instalar" hidden>Colocar na Tela de Início</button><div class="grega"></div></div>
 </main>
 
 <header id="topo" hidden>
@@ -36,7 +36,7 @@
   <section><div class="cab"><h2>Falas</h2><b id="nf"></b></div><p>Vídeos de quem fala para a câmera</p><div class="fila" id="lf"></div></section>
   <div class="losango"></div>
   <section><div class="cab"><h2>Satisfatórios</h2><b id="ns"></b></div><p>Areia, sabão, tinta, máquinas</p><div class="fila" id="ls"></div></section>
-  <button class="linha" id="verProntos" hidden></button>
+  <button class="linha" id="verProntos" hidden></button><!--tut--><button type="button" class="tut-link" data-tut="instaboom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg><span>Ver tutorial</span><small>5 min</small></button><!--/tut-->
   <input type="file" id="arqF" accept="video/*,.mov,.mp4" multiple aria-label="Adicionar falas"><input type="file" id="arqS" accept="video/*,.mov,.mp4" multiple aria-label="Adicionar satisfatórios">
   <div class="base"><div class="qtd"><span>Vídeos no lote</span><button id="menos" aria-label="Menos um">−</button><output id="qn">0</output><button id="mais" aria-label="Mais um">+</button></div>
   <input type="range" id="q" min="1" max="1" value="1" aria-label="Vídeos no lote"><p id="qInfo"></p><button class="ouro" id="gerar" disabled>Gerar</button></div>
@@ -80,5 +80,117 @@
 <script src="motor.js"></script>
 <script src="legendas.js"></script>
 <script src="app.js"></script>
-</body>
+<!--tut--><style id="tut-css">/* ===== VÍDEOS TUTORIAIS ETHOS (player comum: Central, ferramentas, Academias e Instaboom) ===== */
+:root{--tu-bg:#0D0B08;--tu-ink:#F6F0E1;--tu-mut:#B5AC98;--tu-gt:#E3B54A;--tu-line:rgba(215,160,44,.22);--tu-line2:rgba(215,160,44,.4);--tu-soft:rgba(215,160,44,.1)}
+html[data-mode=light],html[data-tut-claro]{--tu-bg:#FFFBF2;--tu-ink:#1A1612;--tu-mut:#6B6252;--tu-gt:#8A5C0B;--tu-line:rgba(138,92,11,.2);--tu-line2:rgba(138,92,11,.4);--tu-soft:rgba(215,160,44,.14)}
+.tut-link{all:unset;box-sizing:border-box;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:8px;min-height:44px;width:fit-content;max-width:100%;font:600 13.5px/1.3 Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--tu-mut);cursor:pointer;transition:color .15s}
+.tut-link svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--tu-gt);stroke-width:1.7;stroke-linejoin:round}
+.tut-link span{border-bottom:1px solid var(--tu-line2);padding-bottom:1px}
+.tut-link small{font:inherit;font-weight:500;color:var(--tu-mut)}
+.tut-link:hover{color:var(--tu-gt)}
+.tut-link:focus-visible,.tut-bar:focus-visible{outline:2px solid #D7A02C;outline-offset:3px;border-radius:8px}
+.sx-hello .tut-link{color:#CFC6B2;--tu-gt:#E3B54A;--tu-mut:#CFC6B2;--tu-line2:rgba(215,160,44,.45)}
+.sx-hello .tut-link:hover{color:#F8D965}
+.tut-bar{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:none;min-width:44px;height:44px;margin:0 0 0 auto;padding:0 11px;border-radius:12px;border:1px solid var(--tu-line);background:transparent;color:var(--tu-ink);font:600 13.5px/1 Montserrat,"Segoe UI",system-ui,sans-serif;cursor:pointer;transition:border-color .15s}
+.tut-bar:hover{border-color:#D7A02C}
+.tut-bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+.tut-bar span{display:none}
+.tut-bar + .cx-ib{margin-left:0}
+@media(min-width:600px){.tut-bar{padding:0 14px 0 11px}.tut-bar span{display:inline}}
+@media(max-width:599px){.tut-bar{display:none}.tut-bar + .cx-ib{margin-left:auto}}
+@media(min-width:1180px){.tut-bar{margin-left:6px}}
+dialog.tut{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;border:1px solid var(--tu-line2);border-radius:20px;background:var(--tu-bg);color:var(--tu-ink);width:min(860px,calc(100vw - 32px));max-width:none;height:fit-content;max-height:min(800px,calc(100dvh - 32px));overflow:hidden;font:400 15px/1.45 Montserrat,"Segoe UI",system-ui,sans-serif;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+dialog.tut[open]{display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr)}
+dialog.tut::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+dialog.tut *{box-sizing:border-box;min-width:0}
+.tut-pal{grid-row:1/3;position:relative;background:#000;height:min(740px,calc(100dvh - 34px));aspect-ratio:9/16;max-width:50vw}
+dialog.tut .tut-pal video{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:contain;background:#000}
+.tut-msg{position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);padding:14px;border-radius:12px;background:rgba(0,0,0,.8);color:#F6F0E1;text-align:center;font-size:14px}
+.tut-msg[hidden]{display:none}
+.tut-cab{display:flex;align-items:flex-start;gap:12px;padding:22px 16px 14px 24px}
+.tut-cab>div{flex:1}
+.tut-cab b{display:block;font:400 26px/1.15 Cardo,Georgia,serif;text-wrap:balance}
+.tut-cab span{display:block;margin-top:4px;font-size:13.5px;color:var(--tu-mut)}
+dialog.tut .tut-x{display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:0;margin:-6px 0 0;padding:0;border:1px solid var(--tu-line);border-radius:12px;background:none;color:var(--tu-ink);cursor:pointer}
+dialog.tut .tut-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.tut-x:hover{border-color:#D7A02C}
+.tut-caps{list-style:none;margin:0;padding:0 16px 20px;overflow-y:auto;overscroll-behavior:contain}
+.tut-caps li{margin:0;padding:0}
+dialog.tut .tut-caps button{display:flex;align-items:baseline;gap:14px;width:100%;min-height:46px;margin:0;padding:12px 10px;border:0;border-top:1px solid var(--tu-line);border-radius:0;background:none;color:var(--tu-ink);font:500 14.5px/1.4 Montserrat,"Segoe UI",system-ui,sans-serif;text-align:left;cursor:pointer}
+.tut-caps li:first-child button{border-top-color:transparent!important}
+.tut-caps time{flex:none;width:42px;color:var(--tu-gt);font-weight:600;font-variant-numeric:tabular-nums}
+dialog.tut .tut-caps button:hover,dialog.tut .tut-caps button[aria-current=true]{background:var(--tu-soft)}
+dialog.tut .tut-caps button[aria-current=true]{font-weight:700}
+dialog.tut button:focus-visible{outline:2px solid #D7A02C;outline-offset:-2px}
+dialog.tut.so{width:fit-content}
+dialog.tut.so[open]{grid-template:auto auto/auto}
+.so .tut-pal{grid-row:auto;width:100%;aspect-ratio:auto;min-width:min(382px,calc((100dvh - 130px)*.5625));height:min(680px,calc(100dvh - 130px));margin:0 auto}
+@media(max-width:699px){
+ dialog.tut,dialog.tut.so{inset:0;width:100vw;height:100dvh;max-height:none;border:0;border-radius:0}
+ dialog.tut[open],dialog.tut.so[open]{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+ .tut-cab{align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 18px}.tut-cab b{font-size:21px}.tut-cab span{margin-top:1px;font-size:13px}.tut-x{margin:0!important}
+ .tut-pal,.so .tut-pal{grid-row:2;width:100%;height:100%;max-width:none;aspect-ratio:auto}
+ .tut-caps{display:flex;gap:8px;overflow:auto hidden;scroll-snap-type:x proximity;scroll-padding:12px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+ .tut-caps li{flex:none;scroll-snap-align:start}
+ dialog.tut .tut-caps button,.tut-caps li:first-child button{width:auto;min-height:44px;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--tu-line)!important;border-radius:999px;font-size:13.5px;white-space:nowrap}
+ .tut-caps time{width:auto}
+ dialog.tut .tut-caps button[aria-current=true]{border-color:#D7A02C!important}
+}
+@media print{.tut-link,.tut-bar,dialog.tut{display:none!important}}
+@media(prefers-reduced-motion:reduce){.tut-link,.tut-bar{transition:none}}
+.pe .tut-link{justify-self:center}#videos .tut-link{display:flex;margin:14px auto 0}dialog.tut h2{margin:0}
+dialog.tut{max-height:none}</style><script id="tut-js">window.TUT_VIDEOS={"instaboom": {"t": "Como usar o Instaboom", "s": "Tutorial", "src": "video/instaboom.mp4", "img": "video/instaboom.jpg", "dur": 285, "mb": 16.0, "cap": [[0, "A ideia"], [34.1, "Instalar"], [53.4, "O que gravar"], [78.8, "Adicionar vídeos"], [105.4, "Ajustes"], [139.2, "Gerar"], [171.4, "Postar"], [210, "A rotina diária"], [232.8, "Chamar todo mundo"], [271.9, "Sua vez"]]}};window.TUT_ROTA=1;window.TUT_PADRAO='instaboom';/* Player dos vídeos ETHOS. Lista em window.TUT_VIDEOS = {id:{t,s,src,img,dur,cap:[[segundo,nome]]}}.
+   Qualquer botão com data-tut="id" abre o vídeo; só toca depois do toque. */
+(function(){
+var V=window.TUT_VIDEOS||{},d,v,caps,msg,cur=null,volta='',url={},baixando=null;
+var mmss=function(s){s=Math.floor(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function aviso(t){msg.textContent=t||'';msg.hidden=!t}
+function montar(){
+ d=el('dialog','tut');d.setAttribute('aria-label','Vídeo');
+ var cab=el('div','tut-cab'),tx=el('div'),x=el('button','tut-x');x.type='button';x.setAttribute('aria-label','Fechar vídeo');
+ x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+ d.tit=el('b');d.sub=el('span');tx.append(d.tit,d.sub);cab.append(tx,x);
+ var pal=el('div','tut-pal');v=el('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='metadata';msg=el('div','tut-msg');msg.setAttribute('role','status');msg.hidden=true;pal.append(v,msg);
+ caps=el('ol','tut-caps');d.append(pal,cab,caps);document.body.appendChild(d);
+ x.addEventListener('click',function(){d.close()});
+ d.addEventListener('click',function(e){if(e.target===d)d.close()});
+ d.addEventListener('close',function(){v.pause();if(/^#tutorial/.test(location.hash))try{history.replaceState(null,'',volta||'#inicio')}catch(e){}});
+ d.addEventListener('keydown',function(e){e.stopPropagation()});
+ v.addEventListener('timeupdate',marcar);
+ v.addEventListener('playing',function(){aviso('')});
+ v.addEventListener('error',function(){if(cur&&v.getAttribute('src')&&!url[cur])inteiro(cur,v.currentTime||0)});
+}
+/* Onde o navegador não consegue tocar ou pular em partes, baixa o arquivo inteiro uma vez e toca dele. */
+function inteiro(id,seg){
+ if(baixando===id)return;baixando=id;aviso('Carregando o vídeo...');
+ fetch(V[id].src).then(function(r){if(!r.ok)throw 0;var tot=+r.headers.get('content-length')||V[id].mb*1048576||0,n=0,ps=[],rd=r.body.getReader();
+  return rd.read().then(function f(x){if(x.done)return new Blob(ps,{type:'video/mp4'});ps.push(x.value);n+=x.value.length;if(cur===id&&tot)aviso('Carregando o vídeo... '+Math.min(99,Math.round(n/tot*100))+'%');return rd.read().then(f)})})
+ .then(function(b){baixando=null;url[id]=URL.createObjectURL(b);if(cur!==id||!d.open)return;v.src=url[id];ir(seg)})
+ .catch(function(){baixando=null;if(cur===id)aviso('O vídeo não carregou. Confira a internet e abra de novo.')});
+}
+function ir(s){
+ var id=cur,go=function(){if(cur!==id)return;var k=v.seekable;if(s>0&&!url[id]&&!(k.length&&k.end(k.length-1)>=s))return inteiro(id,s);v.currentTime=s;tocar()};
+ if(v.readyState>=1)go();else v.addEventListener('loadedmetadata',go,{once:true});
+}
+function tocar(){var p=v.play();if(p)p.catch(function(){})}
+function marcar(){
+ var c=V[cur]&&V[cur].cap||[],n=-1;c.forEach(function(x,i){if(v.currentTime>=x[0]-.05)n=i});
+ [].forEach.call(caps.querySelectorAll('button'),function(b,i){var on=i===n;if(on!==(b.getAttribute('aria-current')==='true')){b.setAttribute('aria-current',on);
+  if(on){var r=b.parentNode;if(caps.scrollWidth>caps.clientWidth+2)caps.scrollLeft=r.offsetLeft-caps.offsetLeft-12;else if(caps.scrollHeight>caps.clientHeight+2)caps.scrollTop=r.offsetTop-caps.offsetTop-60}}});
+}
+function abrir(id){
+ var o=V[id];if(!o)return;if(!d)montar();
+ document.documentElement.toggleAttribute('data-tut-claro',document.documentElement.getAttribute('data-pal')==='claro');
+ if(cur!==id){cur=id;aviso('');d.setAttribute('aria-label',o.t);d.tit.textContent=o.t;d.sub.textContent=o.s+' · '+mmss(o.dur);caps.textContent='';caps.hidden=!(o.cap||[]).length;d.classList.toggle('so',caps.hidden);
+  (o.cap||[]).forEach(function(c){var li=el('li'),b=el('button');b.type='button';b.append(el('time','',mmss(c[0])),document.createTextNode(c[1]));b.addEventListener('click',function(){ir(c[0])});li.append(b);caps.append(li)});
+  v.poster=o.img;v.src=url[id]||o.src}
+ if(!d.open)d.showModal();tocar();
+}
+window.ethosVideo=abrir;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-tut]');if(b){e.preventDefault();e.stopPropagation();abrir(b.getAttribute('data-tut'))}},true);
+function rota(){var m=/^#tutorial(?:-([a-z]+))?$/.exec(location.hash);if(!m)return;var id=m[1]||window.TUT_PADRAO;if(V[id]){volta=window.TUT_VOLTA&&window.TUT_VOLTA[id]||'#inicio';abrir(id)}}
+if(window.TUT_ROTA){addEventListener('hashchange',rota);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',rota);else rota()}
+})();
+</script><!--/tut--></body>
 </html>
